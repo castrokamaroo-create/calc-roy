@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de EXP & Odin — Ragnarok: Yggdrasil</title>
+<meta name="description" content="Calculadora de EXP e Bênção de Odin para Ragnarok: Yggdrasil.">
+<link rel="icon" href="https://pc.ragnaroky.net/assets/logo-8t2OL8Je.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0b1220;
+    --gold: #e6b85c;
+    --gold-bright: #ffd98a;
+    --blue: #4da3ff;
+    --blue-glow: #7cc4ff;
+    --text: #e8eef7;
+    --muted: #9aa8bd;
+    --green: #4ade80;
+    --red: #f87171;
+    --border: rgba(230, 184, 92, 0.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(77, 163, 255, 0.18), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(230, 184, 92, 0.12), transparent 50%),
+      var(--bg-deep);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 3rem;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 1.8rem; }
+  .logo-wrap {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.6rem 1.4rem; margin-bottom: 0.8rem; border-radius: 18px;
+    background: radial-gradient(ellipse at center, rgba(77,163,255,0.16), transparent 70%);
+  }
+  .logo-wrap img {
+    max-width: 280px; width: 100%; height: auto; display: block;
+    filter: drop-shadow(0 0 18px rgba(77,163,255,0.55)) drop-shadow(0 2px 4px rgba(0,0,0,0.7));
+  }
+  .eyebrow {
+    font-family: 'Cinzel', serif; letter-spacing: 0.28em; font-size: 0.7rem;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-family: 'Cinzel', serif; font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 800; margin: 0;
+    background: linear-gradient(180deg, #fff5dc 0%, var(--gold) 55%, #a97c2f 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+  .divider {
+    height: 2px; margin: 1.2rem auto 0; max-width: 320px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.7;
+  }
+  .panel {
+    background: linear-gradient(180deg, rgba(26,37,58,0.95), rgba(19,28,46,0.95));
+    border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+    margin-bottom: 1.2rem;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+  label {
+    display: block; font-size: 0.78rem; font-weight: 600; color: var(--gold-bright);
+    letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  input, select {
+    width: 100%; padding: 0.7rem 0.8rem; border-radius: 10px;
+    border: 1px solid rgba(154,168,189,0.25); background: #0d1524; color: var(--text);
+    font-size: 0.95rem; font-weight: 600; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(77,163,255,0.2); }
+  select option { background: #0d1524; color: var(--text); }
+  .result-card {
+    background: linear-gradient(135deg, rgba(77,163,255,0.12), rgba(230,184,92,0.08));
+    border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem;
+    margin-top: 1.2rem; position: relative; overflow: hidden;
+  }
+  .result-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .monster-title { font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--gold-bright); margin: 0 0 0.2rem; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.8rem; }
+  .pill {
+    font-size: 0.72rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px;
+    background: rgba(77,163,255,0.15); border: 1px solid rgba(77,163,255,0.35); color: var(--blue-glow);
+  }
+  .pill.gold { background: rgba(230,184,92,0.15); border-color: rgba(230,184,92,0.4); color: var(--gold-bright); }
+  .pill.ok { color: var(--green); border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.1); }
+  .pill.no { color: var(--red); border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.1); }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem; margin: 0.8rem 0; }
+  .stat { background: rgba(13,21,36,0.7); border: 1px solid rgba(154,168,189,0.14); border-radius: 10px; padding: 0.7rem 0.8rem; }
+  .stat .k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.2rem; }
+  .stat .v { font-size: 1.25rem; font-weight: 800; color: var(--blue-glow); }
+  .stat.gold .v { color: var(--gold-bright); }
+  .kills-line { display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0; border-bottom: 1px dashed rgba(154,168,189,0.18); font-size: 0.9rem; }
+  .kills-line:last-child { border-bottom: none; }
+  .kills-line strong { color: var(--gold-bright); }
+  .warn {
+    margin-top: 0.7rem; font-size: 0.82rem; color: #fbbf24;
+    background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.25);
+    border-radius: 8px; padding: 0.55rem 0.7rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 0.8rem; }
+  thead th {
+    text-align: left; padding: 0.55rem 0.5rem; color: var(--gold);
+    text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 0.5rem 0.5rem; border-bottom: 1px solid rgba(154,168,189,0.1); color: #cfdaea; }
+  tbody tr:hover { background: rgba(77,163,255,0.06); }
+  .in { color: var(--green); font-weight: 700; }
+  .out { color: var(--red); font-weight: 700; }
+  .footnote { font-size: 0.76rem; color: var(--muted); line-height: 1.5; margin-top: 1rem; }
+  .footnote b { color: var(--gold-bright); }
+  .section-title {
+    font-family: 'Cinzel', serif; font-size: 0.95rem; color: var(--gold-bright);
+    letter-spacing: 0.06em; margin: 0 0 0.6rem; text-transform: uppercase;
+  }
+  .controls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  @media (max-width: 640px) { .controls-row { grid-template-columns: 1fr; } }
+  .accordion-header {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    background: transparent; border: none; padding: 0; cursor: pointer;
+    color: inherit; text-align: left; font-family: inherit;
+  }
+  .accordion-header:hover .section-title { color: #fff2cc; text-shadow: 0 0 12px rgba(230,184,92,0.45); }
+  .accordion-header:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 8px; }
+  .accordion-icon { color: var(--gold-bright); font-size: 1.2rem; transition: transform 0.25s ease; line-height: 1; }
+  .accordion-header[aria-expanded="true"] .accordion-icon { transform: rotate(180deg); }
+  .accordion-content { margin-top: 0.9rem; animation: fadeSlide 0.25s ease; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo-wrap">
+      <img src="https://pc.ragnaroky.net/assets/logo-8t2OL8Je.png"
+           onerror="this.onerror=null;this.src='logo.png';"
+           alt="Ragnarok: Yggdrasil">
+    </div>
+    <div class="eyebrow">Ferramenta de Aventureiro</div>
+    <h1>Calculadora de EXP &amp; Bênção de Odin</h1>
+    <p class="subtitle">Descubra quantos monstros abater e quantos pontos de Odin gastar para subir de nível.</p>
+    <div class="divider"></div>
+  </header>
+
+  <section class="panel">
+    <h2 class="section-title">⚔️ Seus dados</h2>
+    <div class="grid-2">
+      <div>
+        <label for="playerLevel">Seu nível atual</label>
+        <input type="number" id="playerLevel" value="44" min="1" max="200">
+      </div>
+      <div>
+        <label for="needExp">EXP Base para o próximo nível</label>
+        <input type="number" id="needExp" value="100000" min="1">
+      </div>
+    </div>
+    <div style="margin-top: 1rem;">
+      <label for="monster">Monstro alvo</label>
+      <select id="monster"></select>
+    </div>
+    <div class="controls-row">
+      <div>
+        <label for="odinMult">Multiplicador de EXP do Odin</label>
+        <input type="number" id="odinMult" value="5" step="0.5" min="1">
+      </div>
+      <div>
+        <label for="odinLimit">Limite diário de Odin (pts)</label>
+        <input type="number" id="odinLimit" value="300" min="0">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">📊 Resultado do abate</h2>
+    <div class="result-card" id="result"></div>
+    <p class="footnote">
+      <b>Regras aplicadas:</b> custo de Odin por tamanho — Pequeno <b>1</b>, Médio <b>2</b>, Grande <b>3</b> ·
+      Só consome Odin dentro de <b>6 níveis de diferença</b> do personagem ·
+      Penalidade de EXP: 0–3 níveis = 100%, 4–6 = 80%, 7+ = 10% ·
+      Bônus do Odin = 5× EXP Base/Job.
+    </p>
+  </section>
+
+  <section class="panel">
+    <button class="accordion-header" id="accBtn" aria-expanded="false" aria-controls="accContent">
+      <span class="section-title" style="margin:0;">🗺️ Comparativo de monstros (base Nv.42–47)</span>
+      <span class="accordion-icon" id="accIcon">▾</span>
+    </button>
+    <div class="accordion-content" id="accContent" hidden>
+      <div style="overflow-x:auto;">
+        <table id="list"></table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const monsters = [
+  { name:"Muka",       level:42, base:221, job:153, size:"G", map:"Morroc" },
+  { name:"Argos",      level:42, base:133, job:221, size:"G", map:"Montanhas Mjolnir" },
+  { name:"Pecopeco",   level:43, base:275, job:92,  size:"G", map:"Morroc" },
+  { name:"Mantis",     level:43, base:122, job:122, size:"M", map:"Floresta do Labirinto" },
+  { name:"Metaller",   level:44, base:158, job:95,  size:"M", map:"Morroc" },
+  { name:"Selvagem",   level:44, base:142, job:236, size:"G", map:"Floresta do Labirinto" },
+  { name:"Anaconda",   level:45, base:65,  job:195, size:"M", map:"Morroc" },
+  { name:"Flora",      level:45, base:195, job:195, size:"G", map:"Montanhas Mjolnir" },
+  { name:"Escorpião",  level:46, base:67,  job:67,  size:"P", map:"Deserto de Sograt" },
+  { name:"Sasquatch",  level:46, base:201, job:201, size:"G", map:"Floresta do Labirinto" },
+  { name:"Golem",      level:47, base:259, job:155, size:"G", map:"Deserto de Sograt" },
+  { name:"Sorrateiro", level:47, base:138, job:138, size:"M", map:"Pirâmide 1º A" }
+];
+const ODIN_COST = { P:1, M:2, G:3 };
+const SIZE_LABEL = { P:"Pequeno", M:"Médio", G:"Grande" };
+
+const sel = document.getElementById('monster');
+monsters.forEach((m, i) => {
+  const o = document.createElement('option');
+  o.value = i;
+  o.textContent = `Nv.${m.level} ${m.name} · Base ${m.base} / Job ${m.job} · ${SIZE_LABEL[m.size]} (Odin ${ODIN_COST[m.size]} pts)`;
+  sel.appendChild(o);
+});
+
+function penalty(diff) {
+  const d = Math.abs(diff);
+  if (d <= 3) return 1.0;
+  if (d <= 6) return 0.8;
+  return 0.1;
+}
+function inOdinRange(diff) { return Math.abs(diff) <= 6; }
+
+function calculate() {
+  const pLevel = parseInt(document.getElementById('playerLevel').value) || 1;
+  const needExp = parseInt(document.getElementById('needExp').value) || 1;
+  const m = monsters[parseInt(sel.value) || 0];
+  const odinMult = parseFloat(document.getElementById('odinMult').value) || 5;
+  const odinLimit = parseInt(document.getElementById('odinLimit').value) || 300;
+
+  const diff = pLevel - m.level;
+  const rate = penalty(diff);
+  const inRange = inOdinRange(diff);
+  const odinCost = inRange ? ODIN_COST[m.size] : 0;
+
+  const effBaseNoOdin = Math.round(m.base * rate);
+  const effJobNoOdin  = Math.round(m.job  * rate);
+  const effBaseOdin   = inRange ? Math.round(m.base * rate * odinMult) : effBaseNoOdin;
+  const effJobOdin    = inRange ? Math.round(m.job  * rate * odinMult) : effJobNoOdin;
+
+  const killsNoOdin = effBaseNoOdin > 0 ? Math.ceil(needExp / effBaseNoOdin) : '—';
+  const killsOdin   = effBaseOdin   > 0 ? Math.ceil(needExp / effBaseOdin)   : '—';
+  const odinUsed    = inRange && typeof killsOdin === 'number' ? killsOdin * odinCost : 0;
+  const days = odinUsed > odinLimit && odinLimit > 0 ? Math.ceil(odinUsed / odinLimit) : 1;
+
+  document.getElementById('result').innerHTML = `
+    <div class="monster-title">${m.name} <span style="color:var(--muted);font-size:.8rem;font-family:'Inter',sans-serif;">Nv.${m.level} · ${m.map}</span></div>
+    <div class="pill-row">
+      <span class="pill">Diferença: ${diff >= 0 ? '+' : ''}${diff} níveis</span>
+      <span class="pill ${inRange ? 'ok' : 'no'}">${inRange ? '✅ Dentro da faixa de Odin' : '⛔ Fora da faixa de Odin'}</span>
+      <span class="pill gold">${Math.round(rate*100)}% EXP</span>
+      <span class="pill">${SIZE_LABEL[m.size]}</span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="k">EXP Base (sem Odin)</div><div class="v">${effBaseNoOdin}</div></div>
+      <div class="stat gold"><div class="k">EXP Base (com Odin ${odinMult}×)</div><div class="v">${effBaseOdin}</div></div>
+      <div class="stat"><div class="k">EXP Job (com Odin)</div><div class="v">${effJobOdin}</div></div>
+    </div>
+    <div class="kills-line"><span>🟢 Abates para 1 nível (sem Odin)</span><strong>~${killsNoOdin}</strong></div>
+    <div class="kills-line"><span>🟡 Abates para 1 nível (com Odin)</span><strong>~${killsOdin}</strong></div>
+    <div class="kills-line"><span>⚡ Bênção de Odin gasta</span><strong>${odinUsed} pts</strong></div>
+    ${odinUsed > odinLimit && odinLimit > 0 ? `<div class="warn">⚠️ Isso excede o limite diário de ${odinLimit} pts — serão necessários cerca de <b>${days} dia(s)</b> de Odin.</div>` : ''}
+  `;
+
+  const rows = monsters.map(mm => {
+    const d = pLevel - mm.level;
+    const r = penalty(d);
+    const inR = inOdinRange(d);
+    const cost = inR ? ODIN_COST[mm.size] : 0;
+    const eb = Math.round(mm.base * r * (inR ? odinMult : 1));
+    const kills = eb > 0 ? Math.ceil(needExp / eb) : '—';
+    const pts = inR && typeof kills === 'number' ? kills * cost : 0;
+    return `<tr>
+      <td><strong>${mm.name}</strong><br><span style="color:var(--muted);font-size:.72rem;">Nv.${mm.level} · ${SIZE_LABEL[mm.size]}</span></td>
+      <td>${Math.round(r*100)}%</td>
+      <td class="${inR ? 'in' : 'out'}">${inR ? 'Sim' : 'Não'}</td>
+      <td>${eb}</td>
+      <td>${kills}</td>
+      <td>${pts}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('list').innerHTML = `
+    <thead><tr>
+      <th>Monstro</th><th>Penal.</th><th>Odin?</th><th>EXP Base (c/ Odin)</th><th>Abates p/ 1 lvl</th><th>Odin (pts)</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  `;
+}
+
+const accBtn = document.getElementById('accBtn');
+const accContent = document.getElementById('accContent');
+accBtn.addEventListener('click', () => {
+  const expanded = accBtn.getAttribute('aria-expanded') === 'true';
+  accBtn.setAttribute('aria-expanded', String(!expanded));
+  accContent.hidden = expanded;
+});
+
+['playerLevel','needExp','odinMult','odinLimit'].forEach(id =>
+  document.getElementById(id).addEventListener('input', calculate)
+);
+sel.addEventListener('change', calculate);
+calculate();
+</script>
+</body>
+</html>
