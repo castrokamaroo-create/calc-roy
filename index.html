@@ -102,7 +102,7 @@
     backface-visibility: hidden;
     transform: translateZ(0);
   }
-  .monster-title { font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--gold-bright); margin: 0 0 0.15rem; }
+  .monster-title { font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--gold-bright); margin: 0 0 0.15rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
   .monster-meta { font-size: 0.78rem; color: var(--muted); }
   .pill-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.8rem; }
   .pill {
@@ -130,7 +130,7 @@
     background: linear-gradient(135deg, rgba(74,222,128,0.14), rgba(77,163,255,0.10));
     border: 1px solid rgba(74,222,128,0.45);
   }
-  .best-box h3 { margin: 0 0 0.35rem; font-family: 'Cinzel', serif; color: var(--green); font-size: 1rem; }
+  .best-box h3 { margin: 0 0 0.35rem; font-family: 'Cinzel', serif; color: var(--green); font-size: 1rem; display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
   .best-box p { margin: 0.2rem 0; font-size: 0.86rem; color: #d7e6f7; }
   table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 0.8rem; }
   thead th {
@@ -164,6 +164,12 @@
     vertical-align: -0.12em; margin-right: 0.3em;
     filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45));
   }
+  .calc-preview { font-size: 0.72rem; color: var(--blue-glow); margin-top: 0.25rem; font-weight: 600; }
+  .gi { display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; flex-shrink:0; }
+  .gi svg { display:block; width:100%; height:100%; }
+  .gi-el { width: 20px; height: 20px; border-radius: 5px; overflow:hidden; }
+  .gi-sz { width: 26px; height: 18px; }
+  .gi-rc { width: 22px; height: 22px; border-radius: 50%; background:#3a3f4b; overflow:hidden; }
 </style>
 </head>
 <body>
@@ -176,7 +182,7 @@
     </div>
     <div class="eyebrow">Ferramenta de Aventureiro</div>
     <h1>Calculadora de EXP &amp; Bênção de Odin</h1>
-    <p class="subtitle">Informe seu nível Base e Job, a EXP que falta e onde você está para descobrir o melhor monstro para farmar.</p>
+    <p class="subtitle">Informe sua EXP atual e o total do próximo nível para descobrir o melhor monstro para farmar.</p>
     <div class="divider"></div>
   </header>
 
@@ -185,26 +191,32 @@
     <div class="grid-3">
       <div>
         <label for="baseLevel">Nível Base</label>
-        <input type="number" id="baseLevel" value="44" min="1" max="200">
+        <input type="number" id="baseLevel" value="45" min="1" max="200">
       </div>
       <div>
-        <label for="jobLevel">Nível Job</label>
-        <input type="number" id="jobLevel" value="40" min="1" max="200">
+        <label for="baseExpCurrent">EXP Base atual</label>
+        <input type="number" id="baseExpCurrent" value="4348389" min="0">
+        <div class="calc-preview" id="previewBase">Faltam: 3.287.611</div>
       </div>
       <div>
-        <label for="currentMap">Mapa atual</label>
-        <select id="currentMap"></select>
+        <label for="baseExpTotal">EXP Base total p/ subir</label>
+        <input type="number" id="baseExpTotal" value="7636000" min="1">
       </div>
     </div>
 
-    <div class="grid-2" style="margin-top: 0.9rem;">
+    <div class="grid-3" style="margin-top: 0.9rem;">
       <div>
-        <label for="needBaseExp">EXP Base que falta p/ próximo nível</label>
-        <input type="number" id="needBaseExp" value="100000" min="1">
+        <label for="jobLevel">Nível Job</label>
+        <input type="number" id="jobLevel" value="21" min="1" max="200">
       </div>
       <div>
-        <label for="needJobExp">EXP Job que falta p/ próximo nível</label>
-        <input type="number" id="needJobExp" value="50000" min="1">
+        <label for="jobExpCurrent">EXP Job atual</label>
+        <input type="number" id="jobExpCurrent" value="1411945" min="0">
+        <div class="calc-preview" id="previewJob">Faltam: 1.862.055</div>
+      </div>
+      <div>
+        <label for="jobExpTotal">EXP Job total p/ subir</label>
+        <input type="number" id="jobExpTotal" value="3274000" min="1">
       </div>
     </div>
 
@@ -214,12 +226,18 @@
         <select id="monster"></select>
       </div>
       <div>
-        <label for="odinMult">Multiplicador do Odin</label>
-        <input type="number" id="odinMult" value="5" step="0.5" min="1">
+        <label for="partySize">Tamanho do grupo</label>
+        <select id="partySize">
+          <option value="1">1 (100% EXP)</option>
+          <option value="2">2 (105% EXP)</option>
+          <option value="3">3 (110% EXP)</option>
+          <option value="4">4 (115% EXP)</option>
+          <option value="5">5 (120% EXP)</option>
+        </select>
       </div>
       <div>
-        <label for="odinLimit">Limite diário de Odin (pts)</label>
-        <input type="number" id="odinLimit" value="300" min="0">
+        <label for="odinLimit">Pontos de Bênção de Odin (máx 11000)</label>
+        <input type="number" id="odinLimit" value="300" min="0" max="11000">
       </div>
     </div>
   </section>
@@ -230,9 +248,9 @@
     <div id="bestBox"></div>
     <p class="footnote">
       <b>Regras aplicadas:</b> custo de Odin — Pequeno <b>1</b>, Médio <b>2</b>, Grande <b>3</b> ·
-      Só consome Odin dentro de <b>6 níveis</b> de diferença do nível Base ·
-      Penalidade de EXP: 0–3 = 100%, 4–6 = 80%, 7+ = 10% ·
-      Bônus do Odin = 5× EXP Base/Job.
+      Só consome Odin entre <b>-6 e +6 níveis</b> de diferença do nível Base ·
+      Efeito do intervalo: -3 a +3 = <b>100%</b>; ±4 a ±6 = <b>80%</b>; fora disso = <b>10%</b> ·
+      Bônus do Odin = <b>5×</b> EXP Base/Job · Bônus de grupo: 1 a 5 membros = <b>100% a 120%</b>.
     </p>
   </section>
 
@@ -250,24 +268,20 @@
 </div>
 
 <script>
-// ===== CONFIGURAÇÃO DA PASTA DOS SPRITES =====
 const SPRITE_DIR = "monster-gif/";
 const SPRITE_EXTS = [".webp", ".gif", ".png"];
 
-// Nomes exatos como estão na sua pasta (maiúsculas e numeração)
 const SPRITE_FILES = {
-  "Muka":       "MUKA",
-  "Argos":      "ARGOS",
-  "Pecopeco":   "4_PECOPECO",
-  "Mantis":     "MANTIS",
-  "Metaller":   "METALLER",
-  "Selvagem":   "SAVAGE",
-  "Anaconda":   "ANACONDAQ",
-  "Flora":      "FLORA",
-  "Escorpião":  "SCORPION",
-  "Sasquatch":  "SASQUATCH",
-  "Golem":      "GOLEM",
-  "Sorrateiro": "SNAKE_NEWYEAR"
+  "Muka":"MUKA", "Argos":"ARGOS", "Pecopeco":"4_PECOPECO", "Mantis":"MANTIS",
+  "Metaller":"METALLER", "Selvagem":"SAVAGE", "Anaconda":"ANACONDAQ", "Flora":"FLORA",
+  "Escorpião":"SCORPION", "Sasquatch":"SASQUATCH", "Golem":"GOLEM", "Sorrateiro":"SNAKE_NEWYEAR",
+  "Magnólia":"MAGNOLIA", "Larva da Formiga":"ANT_LARVA", "Hode":"HODE", "Matyr":"MATYR",
+  "Lobo do Deserto":"DESERT_WOLF", "Andre":"ANDRE", "Piere":"PIERE", "Esqueleto Soldado":"SOLDIER_SKELETON",
+  "Vadon":"VADON", "Argiope":"ARGIOPE", "Marina":"MARINA", "Esqueleto Arqueiro":"ARCHER_SKELETON",
+  "Frilldora":"FRILLDORA", "Deniro":"DENIRO", "Cornutus":"CORNUTUS", "Vitata":"VITATA",
+  "Fen":"FEN", "Múmia":"MUMMY", "Verit":"VERIT", "Marduk":"MARDUK",
+  "Esfera Marinha":"MARINE_SPHERE", "Isis":"ISIS", "Peixe-espada":"SWORD_FISH", "Minorous":"MINOROUS",
+  "Marse":"MARSE", "Zerom":"ZEROM"
 };
 
 const STATIC_FALLBACK = {
@@ -288,44 +302,94 @@ const STATIC_FALLBACK = {
   </svg>`
 };
 
-const monsters = [
-  { name:"Muka",       level:42, base:221, job:153, size:"G", map:"Morroc" },
-  { name:"Argos",      level:42, base:133, job:221, size:"G", map:"Montanhas Mjolnir" },
-  { name:"Pecopeco",   level:43, base:275, job:92,  size:"G", map:"Morroc" },
-  { name:"Mantis",     level:43, base:122, job:122, size:"M", map:"Floresta do Labirinto" },
-  { name:"Metaller",   level:44, base:158, job:95,  size:"M", map:"Morroc" },
-  { name:"Selvagem",   level:44, base:142, job:236, size:"G", map:"Floresta do Labirinto" },
-  { name:"Anaconda",   level:45, base:65,  job:195, size:"M", map:"Morroc" },
-  { name:"Flora",      level:45, base:195, job:195, size:"G", map:"Montanhas Mjolnir" },
-  { name:"Escorpião",  level:46, base:67,  job:67,  size:"P", map:"Deserto de Sograt" },
-  { name:"Sasquatch",  level:46, base:201, job:201, size:"G", map:"Floresta do Labirinto" },
-  { name:"Golem",      level:47, base:259, job:155, size:"G", map:"Deserto de Sograt" },
-  { name:"Sorrateiro", level:47, base:138, job:138, size:"M", map:"Pirâmide 1º A" }
-];
-
-const ODIN_COST = { P:1, M:2, G:3 };
-const SIZE_LABEL = { P:"Pequeno", M:"Médio", G:"Grande" };
-
-const mapDistances = {
-  "Morroc":                { "Morroc":0, "Deserto de Sograt":1, "Pirâmide 1º A":1, "Montanhas Mjolnir":2, "Floresta do Labirinto":2 },
-  "Montanhas Mjolnir":     { "Montanhas Mjolnir":0, "Morroc":2, "Floresta do Labirinto":1, "Deserto de Sograt":2, "Pirâmide 1º A":2 },
-  "Floresta do Labirinto": { "Floresta do Labirinto":0, "Montanhas Mjolnir":1, "Morroc":2, "Deserto de Sograt":2, "Pirâmide 1º A":2 },
-  "Deserto de Sograt":     { "Deserto de Sograt":0, "Morroc":1, "Pirâmide 1º A":1, "Montanhas Mjolnir":2, "Floresta do Labirinto":2 },
-  "Pirâmide 1º A":         { "Pirâmide 1º A":0, "Morroc":1, "Deserto de Sograt":1, "Montanhas Mjolnir":2, "Floresta do Labirinto":2 }
+const ELEM_SVG = {
+  "Nenhum": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#8996a5"/><path d="M16 7l7 6-7 6-7-6z" fill="#fff"/><path d="M16 14l7 6-7 6-7-6z" fill="#dbe4ee"/></svg>`,
+  "Fogo": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#b84b5e"/><path d="M16 6c3 5 7 6 6 12a6 6 0 11-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3 0-5 0-8z" fill="#fff"/></svg>`,
+  "Água": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#6b4a2b"/><circle cx="16" cy="16" r="11" fill="#4fb8e8"/><path d="M16 8c3 4 5 6 5 9a5 5 0 11-10 0c0-3 2-5 5-9z" fill="#fff"/></svg>`,
+  "Vento": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#6f7a3b"/><circle cx="16" cy="16" r="11" fill="#4fd1b5"/><path d="M10 15c3-4 9-4 12 0-3 4-9 4-12 0zm3 0a3 3 0 106 0 3 3 0 10-6 0z" fill="#fff" fill-rule="evenodd"/></svg>`,
+  "Terra": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#c99a5b"/><circle cx="16" cy="16" r="11" fill="#c78d4e"/><path d="M16 8l6 11h-4l-2-4-2 4h-4z" fill="#fff"/></svg>`,
+  "Veneno": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#7d6b4a"/><circle cx="16" cy="16" r="11" fill="#7fc93f"/><circle cx="16" cy="16" r="4" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="11" r="2" fill="#fff"/><circle cx="20" cy="11" r="2" fill="#fff"/><circle cx="12" cy="21" r="2" fill="#fff"/><circle cx="20" cy="21" r="2" fill="#fff"/></svg>`,
+  "Sagrado": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#7b6d4b"/><circle cx="16" cy="16" r="11" fill="#e0b84c"/><path d="M16 7v18M10 13h12M10 19h12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="16" r="3" fill="#fff"/></svg>`,
+  "Sombra": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#6d6f4a"/><circle cx="16" cy="16" r="11" fill="#6e58c9"/><path d="M11 12c0-3 3-5 5-5s5 2 5 5c0 4-2 7-5 9-3-2-5-5-5-9z" fill="#fff"/><circle cx="14" cy="14" r="1.5" fill="#6e58c9"/><circle cx="18" cy="14" r="1.5" fill="#6e58c9"/></svg>`,
+  "Fantasma": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#7a6b4f"/><circle cx="16" cy="16" r="11" fill="#4fa3d1"/><path d="M10 20c3-6 9-6 12 0-4 2-8 2-12 0z" fill="#fff"/><circle cx="13" cy="13" r="2" fill="#fff"/><circle cx="19" cy="13" r="2" fill="#fff"/></svg>`,
+  "Morto-vivo": `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#8d6a52"/><circle cx="16" cy="16" r="11" fill="#8b50c9"/><path d="M11 12a5 5 0 0110 0v5h-2v3h-2v-3h-2v3h-2v-3h-2z" fill="#fff"/><circle cx="14" cy="14" r="1.4" fill="#8b50c9"/><circle cx="18" cy="14" r="1.4" fill="#8b50c9"/></svg>`
+};
+const SIZE_SVG = {
+  "S": `<svg viewBox="0 0 40 24"><rect x="1" y="2" width="38" height="20" rx="10" fill="#4a4d55" stroke="#2f3136" stroke-width="1.5"/><text x="20" y="17" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#fff">S</text></svg>`,
+  "M": `<svg viewBox="0 0 40 24"><rect x="1" y="2" width="38" height="20" rx="10" fill="#4a4d55" stroke="#2f3136" stroke-width="1.5"/><text x="20" y="17" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#fff">M</text></svg>`,
+  "L": `<svg viewBox="0 0 40 24"><rect x="1" y="2" width="38" height="20" rx="10" fill="#4a4d55" stroke="#2f3136" stroke-width="1.5"/><text x="20" y="17" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#fff">L</text></svg>`
+};
+const RACE_SVG = {
+  "Anjo": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><path d="M16 6l3 4 5-2-2 6 3 4-6-1-3 5-3-5-6 1 3-4-2-6 5 2z" fill="#fff"/></svg>`,
+  "Demônio": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><path d="M8 12l4-4 4 3 4-3 4 4v7c0 4-4 7-8 7s-8-3-8-7z" fill="#fff"/><circle cx="13" cy="15" r="1.6" fill="#3d424c"/><circle cx="19" cy="15" r="1.6" fill="#3d424c"/></svg>`,
+  "Amorfo": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><path d="M10 20c0-5 3-10 6-10s6 5 6 10c-2 2-4 3-6 3s-4-1-6-3z" fill="#fff"/><circle cx="13" cy="16" r="1.4" fill="#3d424c"/><circle cx="19" cy="16" r="1.4" fill="#3d424c"/></svg>`,
+  "Inseto": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><ellipse cx="16" cy="17" rx="5" ry="7" fill="#fff"/><path d="M10 9l3 3M22 9l-3 3M8 17h4M20 17h4M10 23l3-2M22 23l-3-2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+  "Peixe": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><path d="M8 16c3-5 10-5 14 0-4 5-11 5-14 0zm14 0l4-3v6z" fill="#fff"/><circle cx="12" cy="15" r="1.4" fill="#3d424c"/></svg>`,
+  "Demi-humano": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><circle cx="16" cy="14" r="6" fill="#fff"/><path d="M8 16c1 3 4 4 8 4s7-1 8-4c-2-2-4-3-8-3s-6 1-8 3z" fill="#fff"/></svg>`,
+  "Morto-vivo": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><path d="M16 6v8M12 9l4 5 4-5M10 16h12M12 16l-3 6M20 16l3 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`,
+  "Planta": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><path d="M16 24V12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M16 16c-5 0-7-3-7-6 4 0 7 2 7 6zM16 18c5 0 7-3 7-6-4 0-7 2-7 6z" fill="#fff"/></svg>`,
+  "Bruto": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3d424c"/><path d="M9 14l3-5 4 2 4-2 3 5c1 4-1 9-7 9s-8-5-7-9z" fill="#fff"/><circle cx="13" cy="15" r="1.5" fill="#3d424c"/><circle cx="19" cy="15" r="1.5" fill="#3d424c"/><path d="M14 19h4" stroke="#3d424c" stroke-width="1.6" stroke-linecap="round"/></svg>`
 };
 
-const currentMapSel = document.getElementById('currentMap');
-[...new Set(monsters.map(m => m.map))].forEach(mp => {
-  const o = document.createElement('option');
-  o.value = mp; o.textContent = mp;
-  currentMapSel.appendChild(o);
-});
+function elemIcon(el) { return `<span class="gi gi-el">${ELEM_SVG[el] || ELEM_SVG["Nenhum"]}</span>`; }
+function sizeIcon(sz) { return `<span class="gi gi-sz">${SIZE_SVG[sz] || SIZE_SVG["M"]}</span>`; }
+function raceIcon(rc) { return `<span class="gi gi-rc">${RACE_SVG[rc] || RACE_SVG["Bruto"]}</span>`; }
+
+// 36 monstros (valores BRUTOS recuperados dos prints)
+const monsters = [
+  // Nv 42-47
+  { name:"Muka", level:42, base:221, job:153, size:"L", element:"Terra", race:"Planta" },
+  { name:"Argos", level:42, base:133, job:221, size:"L", element:"Veneno", race:"Inseto" },
+  { name:"Pecopeco", level:43, base:275, job:92, size:"L", element:"Fogo", race:"Bruto" },
+  { name:"Mantis", level:43, base:122, job:122, size:"M", element:"Terra", race:"Inseto" },
+  { name:"Metaller", level:44, base:158, job:95, size:"M", element:"Fogo", race:"Inseto" },
+  { name:"Selvagem", level:44, base:142, job:236, size:"L", element:"Terra", race:"Bruto" },
+  { name:"Anaconda", level:45, base:65, job:195, size:"M", element:"Veneno", race:"Bruto" },
+  { name:"Flora", level:45, base:195, job:195, size:"L", element:"Terra", race:"Planta" },
+  { name:"Escorpião", level:46, base:67, job:67, size:"S", element:"Fogo", race:"Inseto" },
+  { name:"Sasquatch", level:46, base:201, job:201, size:"L", element:"Nenhum", race:"Bruto" },
+  { name:"Golem", level:47, base:259, job:155, size:"L", element:"Nenhum", race:"Amorfo" },
+  { name:"Sorrateiro", level:47, base:138, job:138, size:"M", element:"Veneno", race:"Bruto" },
+  // Nv 48-52
+  { name:"Magnólia", level:48, base:111, job:66, size:"S", element:"Água", race:"Demônio" },
+  { name:"Larva da Formiga", level:48, base:71, job:71, size:"S", element:"Nenhum", race:"Inseto" },
+  { name:"Hode", level:49, base:145, job:145, size:"M", element:"Terra", race:"Inseto" },
+  { name:"Matyr", level:49, base:145, job:145, size:"M", element:"Sombra", race:"Bruto" },
+  { name:"Lobo do Deserto", level:50, base:113, job:188, size:"M", element:"Fogo", race:"Bruto" },
+  { name:"Andre", level:50, base:75, job:75, size:"S", element:"Terra", race:"Inseto" },
+  { name:"Piere", level:51, base:76, job:76, size:"S", element:"Terra", race:"Inseto" },
+  { name:"Esqueleto Soldado", level:51, base:193, job:115, size:"M", element:"Morto-vivo", race:"Morto-vivo" },
+  { name:"Vadon", level:52, base:58, job:98, size:"S", element:"Água", race:"Peixe" },
+  { name:"Argiope", level:52, base:237, job:237, size:"L", element:"Veneno", race:"Inseto" },
+  // Nv 53-56
+  { name:"Marina", level:53, base:60, job:100, size:"S", element:"Água", race:"Planta" },
+  { name:"Esqueleto Arqueiro", level:53, base:122, job:202, size:"M", element:"Morto-vivo", race:"Morto-vivo" },
+  { name:"Frilldora", level:54, base:165, job:165, size:"M", element:"Fogo", race:"Bruto" },
+  { name:"Deniro", level:54, base:83, job:83, size:"S", element:"Terra", race:"Inseto" },
+  { name:"Cornutus", level:55, base:60, job:105, size:"S", element:"Água", race:"Peixe" },
+  { name:"Vitata", level:55, base:40, job:125, size:"S", element:"Terra", race:"Inseto" },
+  { name:"Fen", level:56, base:130, job:210, size:"M", element:"Água", race:"Peixe" },
+  { name:"Múmia", level:56, base:260, job:80, size:"M", element:"Morto-vivo", race:"Morto-vivo" },
+  // Nv 57-60
+  { name:"Verit", level:57, base:170, job:170, size:"M", element:"Morto-vivo", race:"Morto-vivo" },
+  { name:"Marduk", level:57, base:200, job:380, size:"L", element:"Fogo", race:"Demi-humano" },
+  { name:"Esfera Marinha", level:58, base:90, job:90, size:"S", element:"Água", race:"Planta" },
+  { name:"Isis", level:58, base:340, job:200, size:"L", element:"Sombra", race:"Demônio" },
+  { name:"Peixe-espada", level:59, base:140, job:410, size:"L", element:"Água", race:"Peixe" },
+  { name:"Minorous", level:59, base:340, job:200, size:"L", element:"Fogo", race:"Bruto" },
+  { name:"Marse", level:60, base:90, job:90, size:"S", element:"Água", race:"Peixe" },
+  { name:"Zerom", level:60, base:230, job:140, size:"M", element:"Fogo", race:"Demi-humano" }
+];
+
+const ODIN_COST = { S:1, M:2, L:3 };
+const ODIN_MULT = 5;
+const PARTY_BONUS = { 1:1.00, 2:1.05, 3:1.10, 4:1.15, 5:1.20 };
 
 const sel = document.getElementById('monster');
 monsters.forEach((m, i) => {
   const o = document.createElement('option');
   o.value = i;
-  o.textContent = `Nv.${m.level} ${m.name} · Base ${m.base}/Job ${m.job} · ${SIZE_LABEL[m.size]} (Odin ${ODIN_COST[m.size]})`;
+  o.textContent = `${m.name} | ${m.size} | ${m.element}`;
   sel.appendChild(o);
 });
 
@@ -336,16 +400,9 @@ function penalty(diff) {
   return 0.1;
 }
 function inOdinRange(diff) { return Math.abs(diff) <= 6; }
-function mapDist(from, to) {
-  return (mapDistances[from] && mapDistances[from][to] !== undefined) ? mapDistances[from][to] : 1;
-}
 
-const UP_ARROW = `<svg class="up-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M12 2.5L3 11.5h5.2V21h7.6v-9.5H21L12 2.5z" fill="#3ea847" stroke="#2c7a33" stroke-width="1.2" stroke-linejoin="round"/>
-</svg>`;
-const DOWN_ARROW_RED = `<svg class="up-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M12 21.5L21 12.5h-5.2V3H8.4v9.5H3L12 21.5z" fill="#e5484d" stroke="#a8282c" stroke-width="1.2" stroke-linejoin="round"/>
-</svg>`;
+const UP_ARROW = `<svg class="up-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L3 11.5h5.2V21h7.6v-9.5H21L12 2.5z" fill="#3ea847" stroke="#2c7a33" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const DOWN_ARROW_RED = `<svg class="up-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5L21 12.5h-5.2V3H8.4v9.5H3L12 21.5z" fill="#e5484d" stroke="#a8282c" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
 function fmtKills(n, negative = false) {
   if (typeof n !== 'number') return n;
@@ -356,7 +413,6 @@ function spriteBox(name, cls) {
   const base = SPRITE_FILES[name];
   const fallback = STATIC_FALLBACK[name] || `<svg viewBox="0 0 60 90"><text x="30" y="58" text-anchor="middle" font-family="Cinzel, serif" font-size="42" font-weight="800" fill="#e6b85c">${(name||'?').charAt(0).toUpperCase()}</text></svg>`;
   if (!base) return `<div class="sprite-box ${cls}">${fallback}</div>`;
-
   const urls = SPRITE_EXTS.map(ext => `${SPRITE_DIR}${base}${ext}`);
   return `<div class="sprite-box ${cls}" data-urls='${JSON.stringify(urls)}' data-idx="0" data-fallback='${fallback.replace(/'/g, "&#39;")}'>
     <img src="${urls[0]}" alt="${name}" onerror="handleSpriteError(this)">
@@ -375,25 +431,40 @@ window.handleSpriteError = function(img) {
   }
 };
 
-function calculate() {
-  const baseLevel = parseInt(document.getElementById('baseLevel').value) || 1;
-  const needBaseExp = parseInt(document.getElementById('needBaseExp').value) || 1;
-  const needJobExp  = parseInt(document.getElementById('needJobExp').value) || 1;
-  const curMap = currentMapSel.value;
-  const m = monsters[parseInt(sel.value) || 0];
-  const odinMult = parseFloat(document.getElementById('odinMult').value) || 5;
-  const odinLimit = parseInt(document.getElementById('odinLimit').value) || 300;
+function updatePreviews() {
+  const bCur = parseInt(document.getElementById('baseExpCurrent').value) || 0;
+  const bTot = parseInt(document.getElementById('baseExpTotal').value) || 0;
+  const jCur = parseInt(document.getElementById('jobExpCurrent').value) || 0;
+  const jTot = parseInt(document.getElementById('jobExpTotal').value) || 0;
+  document.getElementById('previewBase').textContent = `Faltam: ${Math.max(0, bTot - bCur).toLocaleString('pt-BR')}`;
+  document.getElementById('previewJob').textContent  = `Faltam: ${Math.max(0, jTot - jCur).toLocaleString('pt-BR')}`;
+}
 
-  const diffBase = baseLevel - m.level;
+function calculate() {
+  updatePreviews();
+  const baseLevel = parseInt(document.getElementById('baseLevel').value) || 1;
+  const baseCur   = parseInt(document.getElementById('baseExpCurrent').value) || 0;
+  const baseTot   = parseInt(document.getElementById('baseExpTotal').value) || 1;
+  const jobCur    = parseInt(document.getElementById('jobExpCurrent').value) || 0;
+  const jobTot    = parseInt(document.getElementById('jobExpTotal').value) || 1;
+
+  const needBaseExp = Math.max(0, baseTot - baseCur);
+  const needJobExp  = Math.max(0, jobTot - jobCur);
+
+  const partySize = parseInt(document.getElementById('partySize').value) || 1;
+  const partyMult = PARTY_BONUS[partySize] || 1.0;
+  const m = monsters[parseInt(sel.value) || 0];
+  const odinLimit = parseInt(document.getElementById('odinLimit').value) || 0;
+
+  const diffBase = m.level - baseLevel;
   const rate = penalty(diffBase);
   const inRange = inOdinRange(diffBase);
   const odinCost = inRange ? ODIN_COST[m.size] : 0;
-  const dist = mapDist(curMap, m.map);
 
-  const effBaseNoOdin = Math.round(m.base * rate);
-  const effJobNoOdin  = Math.round(m.job  * rate);
-  const effBaseOdin   = inRange ? Math.round(m.base * rate * odinMult) : effBaseNoOdin;
-  const effJobOdin    = inRange ? Math.round(m.job  * rate * odinMult) : effJobNoOdin;
+  const effBaseNoOdin = Math.round(m.base * rate * partyMult);
+  const effJobNoOdin  = Math.round(m.job  * rate * partyMult);
+  const effBaseOdin   = inRange ? Math.round(m.base * rate * ODIN_MULT * partyMult) : effBaseNoOdin;
+  const effJobOdin    = inRange ? Math.round(m.job  * rate * ODIN_MULT * partyMult) : effJobNoOdin;
 
   const killsBaseNoOdin = effBaseNoOdin > 0 ? Math.ceil(needBaseExp / effBaseNoOdin) : '—';
   const killsBaseOdin   = effBaseOdin   > 0 ? Math.ceil(needBaseExp / effBaseOdin)   : '—';
@@ -407,48 +478,40 @@ function calculate() {
   if (!inRange) { adequacy = "Fora da faixa de Odin"; adequacyClass = "no"; }
   else if (Math.abs(diffBase) > 3) { adequacy = "Penalidade parcial (80%)"; adequacyClass = "gold"; }
 
-  const distLabel = dist === 0 ? "No seu mapa atual" : (dist === 1 ? "Região próxima" : "Longe (outra região)");
-
   document.getElementById('result').innerHTML = `
     <div class="monster-header">
       ${spriteBox(m.name, 'main')}
       <div>
-        <div class="monster-title">${m.name}</div>
-        <div class="monster-meta">Nv.${m.level} · ${m.map} · ${SIZE_LABEL[m.size]} · ${distLabel}</div>
+        <div class="monster-title">${m.name} ${elemIcon(m.element)} ${sizeIcon(m.size)} ${raceIcon(m.race)}</div>
+        <div class="monster-meta">Nv.${m.level} · Base bruta ${m.base} / Job ${m.job} · ${m.race} · ${m.element} · Grupo ${partySize} (${Math.round(partyMult*100)}%)</div>
       </div>
     </div>
     <div class="pill-row">
-      <span class="pill">Dif. nível Base: ${diffBase >= 0 ? '+' : ''}${diffBase}</span>
-      <span class="pill ${inRange ? 'ok' : 'no'}">${inRange ? '✅ Faixa de Odin ativa' : '⛔ Fora da faixa de Odin'}</span>
-      <span class="pill gold">${Math.round(rate*100)}% EXP</span>
+      <span class="pill">Dif. Nv Monstro − Nv Base: ${diffBase >= 0 ? '+' : ''}${diffBase}</span>
+      <span class="pill ${inRange ? 'ok' : 'no'}">${inRange ? '✅ Faixa de Odin ativa (-6 a +6)' : '⛔ Fora da faixa de Odin'}</span>
+      <span class="pill gold">${Math.round(rate*100)}% EXP (intervalo)</span>
       <span class="pill ${adequacyClass === 'ok' ? 'ok' : (adequacyClass === 'no' ? 'no' : 'gold')}">${adequacy}</span>
     </div>
-
     <div class="stat-grid">
       <div class="stat"><div class="k">EXP Base (sem Odin)</div><div class="v">${effBaseNoOdin}</div></div>
-      <div class="stat gold"><div class="k">EXP Base (c/ Odin ${odinMult}×)</div><div class="v">${effBaseOdin}</div></div>
-      <div class="stat"><div class="k">EXP Job (c/ Odin)</div><div class="v">${effJobOdin}</div></div>
+      <div class="stat gold"><div class="k">EXP Base (c/ Odin 5×)</div><div class="v">${effBaseOdin}</div></div>
+      <div class="stat"><div class="k">EXP Job (c/ Odin 5×)</div><div class="v">${effJobOdin}</div></div>
     </div>
-
     <div class="kills-line"><span>🟢 Abates p/ Base (sem Odin)</span><strong>${fmtKills(killsBaseNoOdin, false)}</strong></div>
-    <div class="kills-line"><span>🟡 Abates p/ Base (com Odin)</span><strong>${fmtKills(killsBaseOdin, !inRange)}</strong></div>
-    <div class="kills-line"><span>🔵 Abates p/ Job (com Odin)</span><strong>${fmtKills(killsJobOdin, !inRange)}</strong></div>
+    <div class="kills-line"><span>🟡 Abates p/ Base (com Odin 5×)</span><strong>${fmtKills(killsBaseOdin, !inRange)}</strong></div>
+    <div class="kills-line"><span>🔵 Abates p/ Job (com Odin 5×)</span><strong>${fmtKills(killsJobOdin, !inRange)}</strong></div>
     <div class="kills-line"><span>⚡ Bênção de Odin gasta (Base)</span><strong>${odinUsed} pts</strong></div>
-
-    ${odinUsed > odinLimit && odinLimit > 0 ? `<div class="warn">⚠️ Excede o limite diário de ${odinLimit} pts — serão necessários cerca de <b>${days} dia(s)</b> de Odin.</div>` : ''}
-    ${dist > 0 ? `<div class="warn">🧭 Este monstro fica em <b>${m.map}</b> (${distLabel}). Avalie o custo de deslocamento.</div>` : ''}
+    ${odinUsed > odinLimit && odinLimit > 0 ? `<div class="warn">⚠️ Excede os ${odinLimit} pts disponíveis — cerca de <b>${days} ciclo(s)/dia(s)</b>.</div>` : ''}
   `;
 
   let best = null, bestScore = -1;
   const ranked = monsters.map(mm => {
-    const d = baseLevel - mm.level;
+    const d = mm.level - baseLevel;
     const r = penalty(d);
     const inR = inOdinRange(d);
     const cost = inR ? ODIN_COST[mm.size] : 0;
-    const distM = mapDist(curMap, mm.map);
-
-    const eb = Math.round(mm.base * r * (inR ? odinMult : 1));
-    const ej = Math.round(mm.job  * r * (inR ? odinMult : 1));
+    const eb = Math.round(mm.base * r * (inR ? ODIN_MULT : 1) * partyMult);
+    const ej = Math.round(mm.job  * r * (inR ? ODIN_MULT : 1) * partyMult);
     const killsB = eb > 0 ? Math.ceil(needBaseExp / eb) : Infinity;
     const killsJ = ej > 0 ? Math.ceil(needJobExp  / ej) : Infinity;
     const pts = inR && isFinite(killsB) ? killsB * cost : 0;
@@ -457,46 +520,40 @@ function calculate() {
     if (isFinite(killsB)) {
       score = 100000 / (killsB + 0.5);
       if (inR) score *= 1.25;
-      score *= (distM === 0 ? 1.15 : distM === 1 ? 1.0 : 0.85);
       if (pts > odinLimit * 2) score *= 0.7;
       const ratio = Math.min(eb, ej) / Math.max(eb, ej || 1);
       score *= (0.85 + ratio * 0.3);
     }
     if (score > bestScore) { bestScore = score; best = mm; }
-
-    return { mm, r, inR, eb, ej, killsB, killsJ, pts, distM, score };
+    return { mm, r, inR, eb, ej, killsB, killsJ, pts, score };
   });
 
   if (best) {
     const bestRow = ranked.find(x => x.mm === best);
     document.getElementById('bestBox').innerHTML = `
       <div class="best-box">
-        <h3>🏆 Melhor opção recomendada: ${best.name} (Nv.${best.level})</h3>
-        <p><b>Local:</b> ${best.map} (${bestRow.distM === 0 ? 'no seu mapa atual' : bestRow.distM === 1 ? 'região próxima' : 'região distante'}) · <b>Tamanho:</b> ${SIZE_LABEL[best.size]}</p>
+        <h3>🏆 Melhor opção recomendada: ${best.name} (Nv.${best.level}) ${elemIcon(best.element)} ${sizeIcon(best.size)} ${raceIcon(best.race)}</h3>
+        <p><b>Raça:</b> ${best.race} · <b>Elemento:</b> ${best.element} · <b>Custo Odin:</b> ${ODIN_COST[best.size]} pts</p>
         <p><b>Abates p/ Base (c/ Odin):</b> ${fmtKills(bestRow.killsB, !bestRow.inR)} · <b>Abates p/ Job:</b> ${fmtKills(bestRow.killsJ, !bestRow.inR)}</p>
         <p><b>Odin estimado:</b> ${bestRow.pts} pts · <b>Faixa de Odin:</b> ${bestRow.inR ? 'Ativa ✅' : 'Inativa ⛔'}</p>
       </div>
     `;
   }
 
-  const rows = ranked
-    .sort((a, b) => b.score - a.score)
-    .map(({ mm, r, inR, eb, killsB, pts, distM }) => {
-      const distTxt = distM === 0 ? "Aqui" : distM === 1 ? "Perto" : "Longe";
-      return `<tr>
-        <td>${spriteBox(mm.name, 'tbl')}<strong>${mm.name}</strong><br>
-            <span style="color:var(--muted);font-size:.7rem;">Nv.${mm.level} · ${SIZE_LABEL[mm.size]} · ${mm.map} (${distTxt})</span></td>
-        <td>${Math.round(r*100)}%</td>
-        <td class="${inR ? 'in' : 'out'}">${inR ? 'Sim' : 'Não'}</td>
-        <td>${eb}</td>
-        <td>${fmtKills(killsB, !inR)}</td>
-        <td>${pts}</td>
-      </tr>`;
-    }).join('');
+  const rows = ranked.sort((a,b) => b.score - a.score).map(({ mm, r, inR, eb, killsB, pts }) => `
+    <tr>
+      <td>${spriteBox(mm.name, 'tbl')}<strong>${mm.name}</strong> ${elemIcon(mm.element)} ${sizeIcon(mm.size)} ${raceIcon(mm.race)}<br>
+          <span style="color:var(--muted);font-size:.7rem;">Nv.${mm.level} · Bruto B:${mm.base}/J:${mm.job}</span></td>
+      <td>${Math.round(r*100)}%</td>
+      <td class="${inR ? 'in' : 'out'}">${inR ? 'Sim' : 'Não'}</td>
+      <td>${eb}</td>
+      <td>${fmtKills(killsB, !inR)}</td>
+      <td>${pts}</td>
+    </tr>`).join('');
 
   document.getElementById('list').innerHTML = `
     <thead><tr>
-      <th>Monstro / Local</th><th>Penal.</th><th>Odin?</th><th>EXP Base (c/ Odin)</th><th>Abates p/ 1 lvl</th><th>Odin (pts)</th>
+      <th>Monstro</th><th>Penal.</th><th>Odin?</th><th>EXP Base (c/ Odin)</th><th>Abates p/ 1 lvl</th><th>Odin (pts)</th>
     </tr></thead>
     <tbody>${rows}</tbody>
   `;
@@ -510,10 +567,10 @@ accBtn.addEventListener('click', () => {
   accContent.hidden = expanded;
 });
 
-['baseLevel','jobLevel','needBaseExp','needJobExp','odinMult','odinLimit'].forEach(id =>
+['baseLevel','baseExpCurrent','baseExpTotal','jobLevel','jobExpCurrent','jobExpTotal','partySize','odinLimit'].forEach(id =>
   document.getElementById(id).addEventListener('input', calculate)
 );
-currentMapSel.addEventListener('change', calculate);
+document.getElementById('partySize').addEventListener('change', calculate);
 sel.addEventListener('change', calculate);
 calculate();
 </script>
