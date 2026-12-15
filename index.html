@@ -252,24 +252,24 @@
 <script>
 // ===== CONFIGURAÇÃO DA PASTA DOS SPRITES =====
 const SPRITE_DIR = "monster-gif/";
-const SPRITE_EXT = ".webp"; // troque para ".gif" se subir os GIFs originais
+const SPRITE_EXTS = [".webp", ".gif", ".png"];
 
+// Nomes exatos como estão na sua pasta (maiúsculas e numeração)
 const SPRITE_FILES = {
-  "Muka":       "muka",
-  "Argos":      "argos",
-  "Pecopeco":   "pecopeco",
-  "Mantis":     "mantis",
-  "Metaller":   "metaller",
-  "Selvagem":   "selvagem",
-  "Anaconda":   "anaconda",
-  "Flora":      "flora",
-  "Escorpião":  "escorpiao",
-  "Sasquatch":  "sasquatch",
-  "Golem":      "golem",
-  "Sorrateiro": "sorrateiro"
+  "Muka":       "MUKA",
+  "Argos":      "ARGOS",
+  "Pecopeco":   "4_PECOPECO",
+  "Mantis":     "MANTIS",
+  "Metaller":   "METALLER",
+  "Selvagem":   "SAVAGE",
+  "Anaconda":   "ANACONDAQ",
+  "Flora":      "FLORA",
+  "Escorpião":  "SCORPION",
+  "Sasquatch":  "SASQUATCH",
+  "Golem":      "GOLEM",
+  "Sorrateiro": "SNAKE_NEWYEAR"
 };
 
-// Fallback estático em SVG (usado se o WebP/GIF não carregar)
 const STATIC_FALLBACK = {
   "Muka": `<svg viewBox="0 0 56 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
     <path d="M38 12 L48 16 L52 28 L50 84 L40 90 Z" fill="#7a8aa4" opacity="0.5"/>
@@ -355,18 +355,24 @@ function fmtKills(n, negative = false) {
 function spriteBox(name, cls) {
   const base = SPRITE_FILES[name];
   const fallback = STATIC_FALLBACK[name] || `<svg viewBox="0 0 60 90"><text x="30" y="58" text-anchor="middle" font-family="Cinzel, serif" font-size="42" font-weight="800" fill="#e6b85c">${(name||'?').charAt(0).toUpperCase()}</text></svg>`;
-
   if (!base) return `<div class="sprite-box ${cls}">${fallback}</div>`;
 
-  const src = `${SPRITE_DIR}${base}${SPRITE_EXT}`;
-  return `<div class="sprite-box ${cls}" data-fallback='${fallback.replace(/'/g, "&#39;")}'>
-    <img src="${src}" alt="${name}" onerror="handleSpriteError(this)">
+  const urls = SPRITE_EXTS.map(ext => `${SPRITE_DIR}${base}${ext}`);
+  return `<div class="sprite-box ${cls}" data-urls='${JSON.stringify(urls)}' data-idx="0" data-fallback='${fallback.replace(/'/g, "&#39;")}'>
+    <img src="${urls[0]}" alt="${name}" onerror="handleSpriteError(this)">
   </div>`;
 }
 
 window.handleSpriteError = function(img) {
   const box = img.parentElement;
-  box.innerHTML = box.dataset.fallback || '';
+  const urls = JSON.parse(box.dataset.urls || '[]');
+  const next = parseInt(img.dataset.idx || '0') + 1;
+  if (next < urls.length) {
+    img.dataset.idx = next;
+    img.src = urls[next];
+  } else {
+    box.innerHTML = box.dataset.fallback || '';
+  }
 };
 
 function calculate() {
