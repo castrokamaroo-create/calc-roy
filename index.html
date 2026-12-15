@@ -136,6 +136,16 @@
   .accordion-header[aria-expanded="true"] .accordion-icon { transform: rotate(180deg); }
   .accordion-content { margin-top: 0.9rem; animation: fadeSlide 0.25s ease; }
   @keyframes fadeSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Seta verde inline */
+  .up-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    vertical-align: -0.12em;
+    margin-right: 0.3em;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45));
+  }
 </style>
 </head>
 <body>
@@ -238,6 +248,16 @@ function penalty(diff) {
 }
 function inOdinRange(diff) { return Math.abs(diff) <= 6; }
 
+// SVG da seta verde (igual à imagem enviada)
+const UP_ARROW = `<svg class="up-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M12 2.5L3 11.5h5.2V21h7.6v-9.5H21L12 2.5z"
+        fill="#3ea847" stroke="#2c7a33" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>`;
+
+function fmtKills(n) {
+  return typeof n === 'number' ? `${UP_ARROW}<span>${n}</span>` : n;
+}
+
 function calculate() {
   const pLevel = parseInt(document.getElementById('playerLevel').value) || 1;
   const needExp = parseInt(document.getElementById('needExp').value) || 1;
@@ -273,8 +293,8 @@ function calculate() {
       <div class="stat gold"><div class="k">EXP Base (com Odin ${odinMult}×)</div><div class="v">${effBaseOdin}</div></div>
       <div class="stat"><div class="k">EXP Job (com Odin)</div><div class="v">${effJobOdin}</div></div>
     </div>
-    <div class="kills-line"><span>🟢 Abates para 1 nível (sem Odin)</span><strong>~${killsNoOdin}</strong></div>
-    <div class="kills-line"><span>🟡 Abates para 1 nível (com Odin)</span><strong>~${killsOdin}</strong></div>
+    <div class="kills-line"><span>🟢 Abates para 1 nível (sem Odin)</span><strong>${fmtKills(killsNoOdin)}</strong></div>
+    <div class="kills-line"><span>🟡 Abates para 1 nível (com Odin)</span><strong>${fmtKills(killsOdin)}</strong></div>
     <div class="kills-line"><span>⚡ Bênção de Odin gasta</span><strong>${odinUsed} pts</strong></div>
     ${odinUsed > odinLimit && odinLimit > 0 ? `<div class="warn">⚠️ Isso excede o limite diário de ${odinLimit} pts — serão necessários cerca de <b>${days} dia(s)</b> de Odin.</div>` : ''}
   `;
@@ -292,7 +312,7 @@ function calculate() {
       <td>${Math.round(r*100)}%</td>
       <td class="${inR ? 'in' : 'out'}">${inR ? 'Sim' : 'Não'}</td>
       <td>${eb}</td>
-      <td>${kills}</td>
+      <td>${fmtKills(kills)}</td>
       <td>${pts}</td>
     </tr>`;
   }).join('');
